@@ -1,27 +1,32 @@
 # Secure Password Generator — Fast & Random Client-Side Passwords
 
-> Secure Password Generator is a privacy-first browser tool to generate cryptographically strong random passwords and memorable multi-word passphrases with real-time entropy calculation.
+> Secure Password Generator (Corelume Studio // 04) is a privacy-first browser cryptographic suite to generate unbiased random passwords, Diceware passphrases, pronounceable syllable keys, and API tokens, with live brute-force telemetry, local password auditing, and bulk generation.
 
 Website: https://password-generator.corelumetech.in/
 Developer & Publisher: Corelume Tech (https://corelumetech.in)
-Privacy Policy: 100% Client-Side Processing. No user data, files, or strings are collected, stored, or transmitted to any server.
+Contact: contact@corelumetech.in
+Privacy Policy: 100% Client-Side Processing. Secrets are generated locally in volatile browser memory and never transmitted to Corelume servers. Opt-in HaveIBeenPwned k-Anonymity checks send only the first 5 characters of a locally computed SHA-1 hash.
 
 ## Overview
-Secure Password Generator is a privacy-first browser tool to generate cryptographically strong random passwords and memorable multi-word passphrases with real-time entropy calculation.
+Secure Password Generator is a client-side cryptographic studio powered by Web Crypto CSPRNG (`window.crypto.getRandomValues()`) with rejection sampling to eliminate modulo bias and CSPRNG Fisher-Yates shuffling.
 
 ## Core Features
-- Cryptographically secure random password generation (using Web Crypto API)
-- Memorable Passphrase Generator mode with customizable word separators
-- Ambiguous character filter (excludes confusing characters like i, l, 1, L, o, 0, O)
-- Real-time Password Strength and Entropy meter with color-coded rating
-- Fine-grained parameter controls: uppercase, lowercase, numbers, and custom symbols
-- Instant copy-to-clipboard with auto-clearing feedback
+- Bias-free CSPRNG generation via `window.crypto.getRandomValues()` with rejection sampling and guaranteed character class inclusion
+- 4 Generator Modes:
+  1. Strong Password (6–128 chars, Uppercase/Lowercase/Numbers/Symbols, Exclude Ambiguous `i,l,1,L,o,0,O`, Avoid Repeating Adjacent Chars, editable Custom Symbols pool)
+  2. Diceware Passphrase (450+ curated English words, 3–10 word count, customizable separator, Capitalize Words, Inject Random Number)
+  3. Pronounceable Syllable Keys (alternating consonant-vowel chunks with optional digits and symbols)
+  4. PIN / Recovery / API Key Presets (6-digit PIN, `XXXX-XXXX-XXXX-XXXX` Recovery Codes, `sk_live_...` API Keys, 256-bit Hex & Base64 secrets)
+- Syntax-highlighted Vault Readout (letters, digits, symbols color-coded) with Show/Mask toggle, Copy button, and Spacebar regeneration
+- Live Entropy & Brute-Force Telemetry (0–128+ bits segmented gauge + 4-tier attack matrix: Online Throttled `10^3/s`, Slow Hash Argon2/Bcrypt `10^4/s`, Fast GPU Rig `10^11/s`, Supercomputer `10^13/s`)
+- Interactive Audit & Breach Lab with local pattern heuristics (keyboard walks, repeated chars, dictionary tokens, year patterns) and opt-in HaveIBeenPwned k-Anonymity SHA-1 prefix lookup
+- Bulk Generator (5 / 10 / 25 secrets) with `.txt` / `.csv` export and Volatile RAM-Only Session History (last 15 secrets, never stored in `localStorage`, with Wipe Memory button)
 
 ## Benchmarks & Technical Specifications
-- Uses window.crypto.getRandomValues for cryptographically secure pseudo-random numbers (CSPRNG)
-- Supports passwords from 6 to 128 characters and multi-word passphrases
-- Calculates up to 128+ bits of entropy for maximum brute-force resistance
-- 0% data transmission — passwords are never sent across any network
+- Uses `window.crypto.getRandomValues(new Uint32Array(1))` with rejection sampling (0.00% modulo bias)
+- Supports 6–128 character passwords, 3–10 word Diceware passphrases, and 256-bit Hex/Base64 keys
+- Pure-JS SHA-1 helper enables k-Anonymity breach lookups even on `file://` origins without `crypto.subtle`
+- Zero disk persistence for generated secrets or session history
 
 ## Ecosystem Tools by Corelume Tech
 - Omni Calculator: https://calculator.corelumetech.in/

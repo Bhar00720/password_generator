@@ -4,7 +4,7 @@
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Secure Password Generator — Fast & Random Client-Side Passwords</title>
+    <title>Secure Password Generator — Fast &amp; Random Client-Side Passwords</title>
     <meta name="description" content="Create ultra-secure, random passwords and passphrases instantly. 100% client-side generation—your keys are never sent to a server. Free, private, and customizable.">
     <meta name="keywords" content="client side strong password generator, random secure password generator free, custom length password creator online, memorable secure passphrase generator">
     <link rel="canonical" href="https://password-generator.corelumetech.in/">
@@ -43,12 +43,12 @@
         "priceCurrency": "USD"
       },
       "featureList": [
-        "CSPRNG random password generation via Web Crypto API",
-        "Memorable multi-word passphrase generator mode",
-        "Ambiguous character filter (excludes i, l, 1, L, o, 0, O)",
-        "Real-time entropy calculation and visual strength meter",
-        "Customizable length (6 to 128 characters) and character sets",
-        "One-click clipboard copy with auto-clearing feedback"
+        "Bias-free CSPRNG random generation via Web Crypto API with rejection sampling and Fisher-Yates shuffle",
+        "4 Generator Modes: Strong Password (6-128 chars), Diceware Passphrase (400+ words), Pronounceable Syllables, and PIN / Recovery / API Keys",
+        "Syntax-highlighted Vault Readout with show/mask toggle and one-click copy",
+        "Live entropy telemetry (0-128+ bits) with 4-tier hardware brute-force crack-time matrix",
+        "Interactive Password Audit Lab with local heuristic checks and opt-in HaveIBeenPwned k-Anonymity SHA-1 prefix lookup",
+        "Bulk Generator (5, 10, 25 secrets) with TXT/CSV export and volatile RAM-only session history"
       ],
       "author": {
         "@type": "Organization",
@@ -104,31 +104,31 @@
           "name": "How does this password generator ensure cryptographic security?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "We use the browser native window.crypto.getRandomValues() API (a Cryptographically Secure Pseudo-Random Number Generator or CSPRNG) rather than Math.random(), ensuring entropy suitable for protecting sensitive accounts."
+            "text": "Every secret is generated using window.crypto.getRandomValues() with rejection sampling to eliminate modulo bias, guaranteed inclusion of each enabled character class, and a CSPRNG Fisher-Yates shuffle instead of Math.random()."
           }
         },
         {
           "@type": "Question",
-          "name": "What is the difference between a random password and a passphrase?",
+          "name": "What is the difference between a random password, Diceware passphrase, and pronounceable key?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "A random password consists of randomized alphanumeric and special characters (e.g., \"xK9#m$L2!p\"). A passphrase consists of multiple randomly chosen words separated by hyphens or spaces (e.g., \"correct-horse-battery-staple\"), providing high entropy while remaining human-memorable."
+            "text": "A random password mixes uppercase, lowercase, digits, and custom symbols for maximum density per character. A Diceware passphrase draws from a 400+ word dictionary for human memorability, while Pronounceable mode builds alternating consonant-vowel syllables with optional digits and symbols."
           }
         },
         {
           "@type": "Question",
-          "name": "Are generated passwords ever stored or sent across the internet?",
+          "name": "How does the opt-in HaveIBeenPwned k-Anonymity breach check protect my password?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Never. The generator runs 100% locally in your browser memory. No generated passwords, seeds, or settings are ever transmitted to any server or recorded in any log file."
+            "text": "Your password is hashed locally to SHA-1 in JavaScript, and only the first 5 hexadecimal characters of the hash are sent to api.pwnedpasswords.com/range/. The remaining 35 characters are checked locally in your browser so your actual password and full hash never leave your device."
           }
         },
         {
           "@type": "Question",
-          "name": "What password length is recommended for optimal security?",
+          "name": "Are generated passwords or session history saved to disk or sent to servers?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Security standards recommend at least 16 characters for random passwords combining uppercase, lowercase, numbers, and symbols, or 4+ words for passphrases to achieve over 80+ bits of entropy."
+            "text": "Never. Generation runs 100% locally in your browser, and the Volatile Session History stores up to 15 items strictly in JavaScript memory (never in localStorage or cookies) and vanishes on reload or when you click Wipe Memory."
           }
         }
       ]
@@ -136,396 +136,650 @@
   ]
 }
     </script>
+
+    <!-- FOUC Prevention -->
+    <script>
+      (function(){
+        try {
+          var t = localStorage.getItem('corelume-theme') || 'light';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch(e) { document.documentElement.setAttribute('data-theme', 'light'); }
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://quge5.com/88/tag.min.js" data-zone="266631" async data-cfasync="false"></script>
     <link rel="icon" href="favicon.jpg" type="image/jpeg">
 </head>
 <body>
-    <div class="app-container">
+    <!-- Top Studio Bar -->
+    <header class="studio-topbar">
+        <div class="topbar-inner">
+            <a href="https://password-generator.corelumetech.in/" class="brand-lockup" aria-label="Corelume Studio Password Generator">
+                <span class="brand-badge"><i class="fa-solid fa-key"></i></span>
+                <span class="brand-serial">CORELUME // 04</span>
+                <span class="led-dot" title="CSPRNG Engine Online"></span>
+                <span class="client-pill">CLIENT-SIDE</span>
+            </a>
 
+            <nav class="suite-nav" aria-label="Corelume Tools Suite">
+                <a href="https://calculator.corelumetech.in/" class="suite-link">Calculator</a>
+                <a href="https://color-generator.corelumetech.in/" class="suite-link">Color</a>
+                <a href="https://dev-tools.corelumetech.in/" class="suite-link">Dev</a>
+                <a href="https://password-generator.corelumetech.in/" class="suite-link active">Password</a>
+                <a href="https://qr-generator.corelumetech.in/" class="suite-link">QR</a>
+                <a href="https://text-tools.corelumetech.in/" class="suite-link">Text</a>
+            </nav>
 
-        <main class="generator-container">
-            <h1 class="title">Secure Password Generator — Fast & Random Client-Side Passwords</h1>
-            <p class="subtitle">Create strong and secure passwords instantly.</p>
-
-            <div class="mode-tabs">
-                <button class="mode-tab active" data-mode="password" id="tab-password">Password</button>
-                <button class="mode-tab" data-mode="passphrase" id="tab-passphrase">Passphrase</button>
+            <div class="studio-controls">
+                <button id="btn-shortcuts" class="icon-chip" type="button" title="Keyboard Shortcuts (?)">
+                    <i class="fa-regular fa-keyboard"></i>
+                    <span>?</span>
+                </button>
+                <button id="btn-sfx-toggle" class="icon-chip" type="button" title="Toggle Tactile Click Audio">
+                    <i class="fa-solid fa-volume-xmark"></i>
+                    <span>SFX</span>
+                </button>
+                <button id="btn-theme-toggle" class="icon-chip" type="button" title="Toggle Paper Light / Studio Dark">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
             </div>
+        </div>
+    </header>
 
-            <div class="result-wrapper">
-                <div class="result-container">
-                    <span id="result">Click Generate</span>
-                    <button class="btn-copy" id="btn-copy" title="Copy to clipboard">
-                        <i class="fa-regular fa-copy"></i>
-                    </button>
-                </div>
-                <div class="progress-container">
-                    <div class="progress-bar" id="progress-bar"></div>
-                </div>
-                <div class="strength-label-text">
-                    <span id="strength-text">Medium</span>
-                </div>
+    <div class="studio-shell">
+        <!-- Hero Header -->
+        <section class="tool-hero reveal-1">
+            <div class="tool-hero-copy">
+                <h1>Secure Password Generator — Fast &amp; Random Client-Side Passwords</h1>
+                <p>Zero-bias Web Crypto CSPRNG vault for passwords, Diceware passphrases, API keys, local strength audits, and bulk secrets.</p>
             </div>
+            <div class="hero-pills">
+                <span class="status-pill"><i class="fa-solid fa-shield-halved"></i> 100% Client-Side</span>
+                <span class="status-pill"><i class="fa-solid fa-microchip"></i> Web Crypto CSPRNG</span>
+                <span class="status-pill"><i class="fa-solid fa-eye-slash"></i> RAM-Only Vault</span>
+            </div>
+        </section>
 
-            <div class="settings">
-                <div id="password-settings">
-                    <div class="setting-length">
-                        <div class="length-label">
-                            <span>Character Length</span>
-                            <span id="length-val">16</span>
+        <!-- Workspace Tabs -->
+        <div class="workspace-bar reveal-2">
+            <div class="workspace-tabs" role="tablist" aria-label="Password Workspace Views">
+                <button class="ws-tab active" type="button" role="tab" aria-selected="true" data-ws="generator" id="ws-tab-generator">
+                    <i class="fa-solid fa-sliders"></i> Generator
+                </button>
+                <button class="ws-tab" type="button" role="tab" aria-selected="false" data-ws="audit" id="ws-tab-audit">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i> Audit &amp; Breach Lab
+                </button>
+                <button class="ws-tab" type="button" role="tab" aria-selected="false" data-ws="bulk" id="ws-tab-bulk">
+                    <i class="fa-solid fa-layer-group"></i> Bulk &amp; Memory Vault
+                </button>
+            </div>
+            <div class="kbd-hint">
+                <span>Press <kbd>Space</kbd> to regenerate</span>
+                <span>&bull;</span>
+                <span><kbd>C</kbd> to copy</span>
+            </div>
+        </div>
+
+        <main>
+            <!-- VIEW 1: GENERATOR -->
+            <section id="ws-view-generator" class="workspace-view active reveal-2">
+                <div class="generator-grid">
+                    <!-- Left Column: Vault Readout + Generator Controls -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title"><i class="fa-solid fa-vault"></i> Cryptographic Vault Readout</span>
+                            <span class="mono" style="font-size:0.75rem; color:var(--ink-muted);" id="active-mode-badge">MODE // STRONG PASSWORD</span>
                         </div>
-                        <input type="range" id="length-slider" min="6" max="64" value="16">
-                    </div>
 
-                    <div class="setting-checkboxes">
-                        <label class="checkbox-container">
-                            <input type="checkbox" id="uppercase" checked>
-                            <span class="checkmark"></span>
-                            Include Uppercase
-                        </label>
-                        <label class="checkbox-container">
-                            <input type="checkbox" id="lowercase" checked>
-                            <span class="checkmark"></span>
-                            Include Lowercase
-                        </label>
-                        <label class="checkbox-container">
-                            <input type="checkbox" id="numbers" checked>
-                            <span class="checkmark"></span>
-                            Include Numbers
-                        </label>
-                        <label class="checkbox-container">
-                            <input type="checkbox" id="symbols" checked>
-                            <span class="checkmark"></span>
-                            Include Symbols
-                        </label>
-                        <label class="checkbox-container">
-                            <input type="checkbox" id="exclude-ambiguous">
-                            <span class="checkmark"></span>
-                            Exclude ambiguous (i, l, 1, L, o, 0, O)
-                        </label>
-                    </div>
-                </div>
-
-                <div id="passphrase-settings" style="display: none;">
-                    <div class="setting-length">
-                        <div class="length-label">
-                            <span>Word Count</span>
-                            <span id="word-count-val">3</span>
+                        <!-- 4 Generator Modes -->
+                        <div class="mode-segmented" role="tablist" aria-label="Generator Modes">
+                            <button class="mode-btn active" type="button" data-mode="password" id="mode-btn-password">Strong Password</button>
+                            <button class="mode-btn" type="button" data-mode="passphrase" id="mode-btn-passphrase">Diceware</button>
+                            <button class="mode-btn" type="button" data-mode="pronounceable" id="mode-btn-pronounceable">Pronounceable</button>
+                            <button class="mode-btn" type="button" data-mode="presets" id="mode-btn-presets">PIN / API Keys</button>
                         </div>
-                        <input type="range" id="word-count-slider" min="2" max="10" value="3">
+
+                        <!-- Syntax-Highlighted Vault Readout -->
+                        <div class="vault-readout">
+                            <div class="vault-display-row">
+                                <div id="vault-secret" class="vault-secret" aria-live="polite"></div>
+                                <div class="vault-actions">
+                                    <button id="btn-toggle-mask" class="btn-tactile btn-sm" type="button" title="Show or Mask Secret (M)">
+                                        <i class="fa-regular fa-eye-slash"></i>
+                                    </button>
+                                    <button id="btn-copy-secret" class="btn-tactile btn-sm" type="button" title="Copy Secret (C)">
+                                        <i class="fa-regular fa-copy"></i> Copy
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="vault-legend">
+                                <div class="legend-items">
+                                    <span><span class="legend-dot" style="background:var(--ink);"></span>Letters</span>
+                                    <span><span class="legend-dot" style="background:var(--info);"></span>Digits</span>
+                                    <span><span class="legend-dot" style="background:var(--accent);"></span>Symbols</span>
+                                </div>
+                                <span id="secret-char-count">16 chars</span>
+                            </div>
+                        </div>
+
+                        <!-- Mode 1: Strong Password -->
+                        <div id="panel-mode-password" class="mode-panel active">
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="length-slider">Character Length</label>
+                                    <span id="length-val" class="mono-value">16</span>
+                                </div>
+                                <input type="range" id="length-slider" min="6" max="128" value="16">
+                            </div>
+
+                            <div class="toggle-grid">
+                                <label class="toggle-card">
+                                    <input type="checkbox" id="opt-uppercase" checked>
+                                    <span>Uppercase (A-Z)</span>
+                                </label>
+                                <label class="toggle-card">
+                                    <input type="checkbox" id="opt-lowercase" checked>
+                                    <span>Lowercase (a-z)</span>
+                                </label>
+                                <label class="toggle-card">
+                                    <input type="checkbox" id="opt-numbers" checked>
+                                    <span>Numbers (0-9)</span>
+                                </label>
+                                <label class="toggle-card">
+                                    <input type="checkbox" id="opt-symbols" checked>
+                                    <span>Symbols (!@#$...)</span>
+                                </label>
+                                <label class="toggle-card">
+                                    <input type="checkbox" id="opt-exclude-ambiguous">
+                                    <span>Exclude Ambiguous (i,l,1,L,o,0,O)</span>
+                                </label>
+                                <label class="toggle-card">
+                                    <input type="checkbox" id="opt-no-repeat" checked>
+                                    <span>Avoid Repeating Adjacent Chars</span>
+                                </label>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="field-label" for="custom-symbols-input">Custom Symbols Pool</label>
+                                <input type="text" id="custom-symbols-input" class="studio-input" value="!@#$%^&*()-_=+[]{}|;:,.<>?" spellcheck="false" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <!-- Mode 2: Diceware Passphrase -->
+                        <div id="panel-mode-passphrase" class="mode-panel">
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="word-count-slider">Word Count (450-Word Curated List)</label>
+                                    <span id="word-count-val" class="mono-value">4</span>
+                                </div>
+                                <input type="range" id="word-count-slider" min="3" max="10" value="4">
+                            </div>
+
+                            <div class="field-row">
+                                <div>
+                                    <label class="field-label" for="separator-select">Word Separator</label>
+                                    <select id="separator-select" class="studio-select">
+                                        <option value="-">Hyphen (-)</option>
+                                        <option value="_">Underscore (_)</option>
+                                        <option value=".">Period (.)</option>
+                                        <option value=" ">Space ( )</option>
+                                        <option value="/">Slash (/)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="field-label">Word Formatting</label>
+                                    <label class="toggle-card" style="height: 39px;">
+                                        <input type="checkbox" id="opt-capitalize-words" checked>
+                                        <span>Capitalize Words</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <label class="toggle-card">
+                                <input type="checkbox" id="opt-inject-number" checked>
+                                <span>Inject Random 2-Digit Number</span>
+                            </label>
+                        </div>
+
+                        <!-- Mode 3: Pronounceable -->
+                        <div id="panel-mode-pronounceable" class="mode-panel">
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="syllable-count-slider">Syllable Chunks</label>
+                                    <span id="syllable-count-val" class="mono-value">4</span>
+                                </div>
+                                <input type="range" id="syllable-count-slider" min="2" max="8" value="4">
+                            </div>
+
+                            <div class="toggle-grid">
+                                <label class="toggle-card">
+                                    <input type="checkbox" id="opt-pron-digits" checked>
+                                    <span>Include Digits (e.g. -74-)</span>
+                                </label>
+                                <label class="toggle-card">
+                                    <input type="checkbox" id="opt-pron-symbols" checked>
+                                    <span>Include Trailing Symbol (!)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Mode 4: PIN / Recovery / API Keys -->
+                        <div id="panel-mode-presets" class="mode-panel">
+                            <div class="preset-grid" id="preset-grid">
+                                <button type="button" class="preset-btn active" data-preset="pin6">
+                                    <span class="preset-title">6-Digit PIN</span>
+                                    <span class="preset-sample">492817</span>
+                                </button>
+                                <button type="button" class="preset-btn" data-preset="recovery">
+                                    <span class="preset-title">Recovery Code</span>
+                                    <span class="preset-sample">XXXX-XXXX-XXXX-XXXX</span>
+                                </button>
+                                <button type="button" class="preset-btn" data-preset="apikey">
+                                    <span class="preset-title">Live API Key</span>
+                                    <span class="preset-sample">sk_live_...</span>
+                                </button>
+                                <button type="button" class="preset-btn" data-preset="hex256">
+                                    <span class="preset-title">256-Bit Hex Secret</span>
+                                    <span class="preset-sample">64 hex chars</span>
+                                </button>
+                                <button type="button" class="preset-btn" data-preset="base64_256" style="grid-column: 1 / -1;">
+                                    <span class="preset-title">256-Bit Base64 Secret</span>
+                                    <span class="preset-sample">44 chars URL/token ready</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="generate-cta-row">
+                            <button id="btn-generate" class="btn-tactile btn-accent" type="button">
+                                <i class="fa-solid fa-rotate"></i> Generate Secret
+                            </button>
+                            <button id="btn-send-to-audit" class="btn-tactile" type="button" title="Inspect current secret in Audit & Breach Lab">
+                                <i class="fa-solid fa-microscope"></i> Audit
+                            </button>
+                        </div>
                     </div>
-                    <div class="setting-dropdown">
-                        <label>Separator</label>
-                        <select id="separator-select" class="glass-select">
-                            <option value="-">Hyphen (-)</option>
-                            <option value="_">Underscore (_)</option>
-                            <option value=" ">Space ( )</option>
-                            <option value=".">Period (.)</option>
-                        </select>
+
+                    <!-- Right Column: Live Entropy & Brute-Force Telemetry -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title"><i class="fa-solid fa-wave-square"></i> Entropy &amp; Brute-Force Telemetry</span>
+                            <span id="entropy-rating-pill" class="rating-pill rating-strong">STRONG</span>
+                        </div>
+
+                        <div class="entropy-hero">
+                            <div>
+                                <span id="entropy-bits" class="entropy-number">104.8</span>
+                                <span class="entropy-unit">bits of entropy</span>
+                            </div>
+                            <div class="mono" style="font-size:0.75rem; color:var(--ink-muted); text-align:right;">
+                                <div>Pool: <strong id="telemetry-pool-size">94</strong></div>
+                                <div>Keyspace: <strong id="telemetry-keyspace">2^105</strong></div>
+                            </div>
+                        </div>
+
+                        <!-- 16-Segment Animated Entropy Gauge -->
+                        <div id="segmented-gauge" class="segmented-gauge" aria-label="Entropy Strength Gauge">
+                            <div class="gauge-seg"></div><div class="gauge-seg"></div><div class="gauge-seg"></div><div class="gauge-seg"></div>
+                            <div class="gauge-seg"></div><div class="gauge-seg"></div><div class="gauge-seg"></div><div class="gauge-seg"></div>
+                            <div class="gauge-seg"></div><div class="gauge-seg"></div><div class="gauge-seg"></div><div class="gauge-seg"></div>
+                            <div class="gauge-seg"></div><div class="gauge-seg"></div><div class="gauge-seg"></div><div class="gauge-seg"></div>
+                        </div>
+
+                        <div class="telemetry-meta">
+                            <div class="meta-stat">
+                                <span class="meta-stat-label">Length</span>
+                                <span class="meta-stat-val" id="telemetry-length">16</span>
+                            </div>
+                            <div class="meta-stat">
+                                <span class="meta-stat-label">Unique Chars</span>
+                                <span class="meta-stat-val" id="telemetry-unique">15</span>
+                            </div>
+                            <div class="meta-stat">
+                                <span class="meta-stat-label">Bias</span>
+                                <span class="meta-stat-val">0.00%</span>
+                            </div>
+                        </div>
+
+                        <h2 class="attack-matrix-title">Real-World Brute-Force Crack Time Matrix</h2>
+                        <div class="attack-grid">
+                            <div class="attack-tile">
+                                <div class="attack-tier">Online Throttled</div>
+                                <div class="attack-rate">10<sup>3</sup> guesses / sec</div>
+                                <div class="attack-time" id="crack-online">Centuries+</div>
+                            </div>
+                            <div class="attack-tile">
+                                <div class="attack-tier">Slow Hash (Argon2/Bcrypt)</div>
+                                <div class="attack-rate">10<sup>4</sup> guesses / sec</div>
+                                <div class="attack-time" id="crack-slow">Centuries+</div>
+                            </div>
+                            <div class="attack-tile">
+                                <div class="attack-tier">Fast GPU Rig (RTX Cluster)</div>
+                                <div class="attack-rate">10<sup>11</sup> guesses / sec</div>
+                                <div class="attack-time" id="crack-gpu">Centuries+</div>
+                            </div>
+                            <div class="attack-tile">
+                                <div class="attack-tier">Nation-State Supercomputer</div>
+                                <div class="attack-rate">10<sup>13</sup> guesses / sec</div>
+                                <div class="attack-time" id="crack-super">Centuries+</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <button class="btn-generate" id="btn-generate">
-                GENERATE <i class="fa-solid fa-arrow-right"></i>
-            </button>
+            <!-- VIEW 2: AUDIT & BREACH LAB -->
+            <section id="ws-view-audit" class="workspace-view">
+                <div class="audit-grid">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title"><i class="fa-solid fa-shield-virus"></i> Local Password Audit &amp; Pattern Lab</span>
+                            <span id="audit-rating-pill" class="rating-pill rating-weak">AWAITING INPUT</span>
+                        </div>
 
-    
-        
-    
+                        <div class="audit-input-wrap">
+                            <input type="password" id="audit-password-input" class="studio-input" placeholder="Type or paste a password to inspect locally..." autocomplete="off" spellcheck="false">
+                            <button id="btn-audit-toggle-vis" class="btn-tactile" type="button" title="Show or Hide Password">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                            <button id="btn-audit-clear" class="btn-tactile" type="button" title="Clear Input">
+                                <i class="fa-solid fa-eraser"></i>
+                            </button>
+                        </div>
 
+                        <div class="entropy-hero">
+                            <div>
+                                <span id="audit-entropy-bits" class="entropy-number">0.0</span>
+                                <span class="entropy-unit">effective bits</span>
+                            </div>
+                            <div class="mono" style="font-size:0.78rem; color:var(--ink-muted);" id="audit-crack-summary">Est. GPU Crack: Instant</div>
+                        </div>
 
-    
-    
+                        <div id="audit-checklist" class="checklist-grid">
+                            <div class="check-item" id="chk-len12"><i class="fa-regular fa-circle"></i><span>12+ Characters</span></div>
+                            <div class="check-item" id="chk-len16"><i class="fa-regular fa-circle"></i><span>16+ Characters (Optimal)</span></div>
+                            <div class="check-item" id="chk-upper"><i class="fa-regular fa-circle"></i><span>Uppercase (A-Z)</span></div>
+                            <div class="check-item" id="chk-lower"><i class="fa-regular fa-circle"></i><span>Lowercase (a-z)</span></div>
+                            <div class="check-item" id="chk-digit"><i class="fa-regular fa-circle"></i><span>Digits (0-9)</span></div>
+                            <div class="check-item" id="chk-symbol"><i class="fa-regular fa-circle"></i><span>Special Symbols</span></div>
+                        </div>
 
+                        <div class="warnings-box" id="audit-warnings-box">
+                            <div class="mono" style="font-size:0.75rem; color:var(--ink-muted);">Enter a password above to run local heuristic checks (keyboard walks, repeated chars, dictionary words, year patterns).</div>
+                        </div>
+                    </div>
 
-  
-            
-    <!-- Rich SEO & EEAT Authority Section -->
-    <section class="seo-footer card" style="margin-top: 35px; padding: 32px 24px; border-radius: 16px; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); grid-column: 1 / -1; width: 100%;">
-        
-        <!-- Author Byline & Content Freshness -->
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 14px; margin-bottom: 24px; font-size: 0.85rem; color: #94a3b8;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-shield-halved" style="color: #38bdf8;"></i>
-                <span>Engineered & Verified by <strong>Corelume Tools Engineering Team</strong></span>
-            </div>
-            <div>
-                <i class="fa-regular fa-clock" style="margin-right: 4px;"></i>
-                <time datetime="2026-10-26">Updated: October 2026</time> &bull; <span style="color: #10b981; font-weight: 600;">100% Client-Side Verified</span>
-            </div>
-        </div>
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title"><i class="fa-solid fa-user-secret"></i> Opt-In HaveIBeenPwned k-Anonymity Check</span>
+                            <span class="mono" style="font-size:0.72rem; color:var(--good);">LOCAL SHA-1</span>
+                        </div>
 
-        <!-- Direct Answer Definition -->
-        <h2 style="font-size: 1.6rem; color: #f8fafc; margin-bottom: 12px; font-weight: 700;">About Secure Password Generator</h2>
-        <p style="color: #e2e8f0; font-size: 1.05rem; line-height: 1.7; margin-bottom: 24px;">Secure Password Generator is a privacy-first browser tool to generate cryptographically strong random passwords and memorable multi-word passphrases with real-time entropy calculation.</p>
+                        <p style="font-size:0.88rem; color:var(--ink-muted); margin-top:0;">
+                            Only the <strong>first 5 characters</strong> of your local SHA-1 hash are sent to <code>api.pwnedpasswords.com</code>. Your password and the remaining 35 hash characters never leave your browser.
+                        </p>
 
-        <!-- Benchmark Statistics Grid -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-bottom: 28px;">
-            
-        <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 16px; text-align: center;">
-            <div style="font-size: 1.8rem; font-weight: 800; color: #38bdf8; margin-bottom: 4px;">128+ Bits</div>
-            <div style="font-size: 0.85rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;">Maximum Entropy</div>
-        </div>
-  
-        <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 16px; text-align: center;">
-            <div style="font-size: 1.8rem; font-weight: 800; color: #38bdf8; margin-bottom: 4px;">CSPRNG</div>
-            <div style="font-size: 0.85rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;">Web Crypto Engine</div>
-        </div>
-  
-        <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 16px; text-align: center;">
-            <div style="font-size: 1.8rem; font-weight: 800; color: #38bdf8; margin-bottom: 4px;">0%</div>
-            <div style="font-size: 0.85rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;">Server Transmission</div>
-        </div>
-  
-        <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 16px; text-align: center;">
-            <div style="font-size: 1.8rem; font-weight: 800; color: #38bdf8; margin-bottom: 4px;">6-128</div>
-            <div style="font-size: 0.85rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;">Character Range</div>
-        </div>
-  
-        </div>
+                        <div class="hibp-box">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; font-family:'JetBrains Mono', monospace; font-size:0.78rem;">
+                                <span>SHA-1 Prefix Sent:</span>
+                                <strong id="hibp-prefix-preview">—</strong>
+                            </div>
+                            <button id="btn-hibp-check" class="btn-tactile btn-accent" type="button" style="width:100%;">
+                                <i class="fa-solid fa-radar"></i> Check HaveIBeenPwned (k-Anonymity)
+                            </button>
+                            <div id="hibp-status" class="hibp-status info">
+                                Ready. Click the button above to perform an opt-in k-Anonymity range lookup.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-        <!-- Key Takeaways Box (For AI Citations & Fast Extraction) -->
-        <div style="background: rgba(56, 189, 248, 0.08); border-left: 4px solid #38bdf8; border-radius: 8px; padding: 20px; margin-bottom: 30px;">
-            <h3 style="color: #38bdf8; font-size: 1.15rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-bolt"></i> Key Takeaways & Quick Facts
-            </h3>
-            <ul style="list-style: none; padding: 0; margin: 0; color: #cbd5e1; font-size: 0.95rem; line-height: 1.6;">
-                
-        <li style="margin-bottom: 8px; display: flex; align-items: flex-start; gap: 8px;">
-            <i class="fa-solid fa-circle-check" style="color: #10b981; margin-top: 4px; flex-shrink: 0;"></i>
-            <span>Generate mathematically strong passwords using the native browser Web Crypto API.</span>
-        </li>
-  
-        <li style="margin-bottom: 8px; display: flex; align-items: flex-start; gap: 8px;">
-            <i class="fa-solid fa-circle-check" style="color: #10b981; margin-top: 4px; flex-shrink: 0;"></i>
-            <span>Switch between high-complexity character passwords and memorable multi-word passphrases.</span>
-        </li>
-  
-        <li style="margin-bottom: 8px; display: flex; align-items: flex-start; gap: 8px;">
-            <i class="fa-solid fa-circle-check" style="color: #10b981; margin-top: 4px; flex-shrink: 0;"></i>
-            <span>Prevent transcription errors with the "Exclude Ambiguous Characters" toggle.</span>
-        </li>
-  
-        <li style="margin-bottom: 8px; display: flex; align-items: flex-start; gap: 8px;">
-            <i class="fa-solid fa-circle-check" style="color: #10b981; margin-top: 4px; flex-shrink: 0;"></i>
-            <span>Monitor real-time password entropy and brute-force resistance with the visual strength meter.</span>
-        </li>
-  
-        <li style="margin-bottom: 8px; display: flex; align-items: flex-start; gap: 8px;">
-            <i class="fa-solid fa-circle-check" style="color: #10b981; margin-top: 4px; flex-shrink: 0;"></i>
-            <span>Guaranteed zero server transmission—passwords are created solely in volatile client memory.</span>
-        </li>
-  
-            </ul>
-        </div>
+            <!-- VIEW 3: BULK & MEMORY VAULT -->
+            <section id="ws-view-bulk" class="workspace-view">
+                <div class="bulk-grid">
+                    <!-- Bulk Generator -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title"><i class="fa-solid fa-boxes-stacked"></i> Bulk Secret Batch Generator</span>
+                            <span class="mono" style="font-size:0.74rem; color:var(--ink-muted);">USES ACTIVE MODE</span>
+                        </div>
 
-        <!-- Feature Specification & Comparison Table -->
-        <h3 style="font-size: 1.25rem; color: #f8fafc; margin-bottom: 14px; font-weight: 600;">How Secure Password Generator Compares</h3>
-        <div style="overflow-x: auto; margin-bottom: 32px;">
-            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; color: #cbd5e1; background: rgba(0, 0, 0, 0.2); border-radius: 10px; overflow: hidden;">
-                <thead>
-                    <tr style="background: rgba(255, 255, 255, 0.08); border-bottom: 1px solid rgba(255, 255, 255, 0.15);">
-                        <th style="padding: 12px 14px; color: #f8fafc;">Feature</th>
-                        <th style="padding: 12px 14px; color: #38bdf8; text-align: center;">Secure Password Generator</th>
-                        <th style="padding: 12px 14px; color: #94a3b8; text-align: center;">Standard Web Tools</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    
-        <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
-            <td style="padding: 12px 14px; font-weight: 500;">CSPRNG Web Crypto API (Not Math.random)</td>
-            <td style="padding: 12px 14px; color: #10b981; font-weight: 600; text-align: center;"><i class="fa-solid fa-check"></i> Yes</td>
-            <td style="padding: 12px 14px; color: #94a3b8; text-align: center;">Often insecure Math.random</td>
-        </tr>
-  
-        <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
-            <td style="padding: 12px 14px; font-weight: 500;">Dual Mode: Random Characters & Memorable Passphrase</td>
-            <td style="padding: 12px 14px; color: #10b981; font-weight: 600; text-align: center;"><i class="fa-solid fa-check"></i> Yes</td>
-            <td style="padding: 12px 14px; color: #94a3b8; text-align: center;">Single mode only</td>
-        </tr>
-  
-        <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
-            <td style="padding: 12px 14px; font-weight: 500;">Real-Time Entropy & Strength Meter</td>
-            <td style="padding: 12px 14px; color: #10b981; font-weight: 600; text-align: center;"><i class="fa-solid fa-check"></i> Yes</td>
-            <td style="padding: 12px 14px; color: #94a3b8; text-align: center;">Basic or absent</td>
-        </tr>
-  
-        <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
-            <td style="padding: 12px 14px; font-weight: 500;">Exclude Ambiguous Characters (i, l, 1, O, 0)</td>
-            <td style="padding: 12px 14px; color: #10b981; font-weight: 600; text-align: center;"><i class="fa-solid fa-check"></i> Yes</td>
-            <td style="padding: 12px 14px; color: #94a3b8; text-align: center;">Rarely available</td>
-        </tr>
-  
-        <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
-            <td style="padding: 12px 14px; font-weight: 500;">Zero Server Transmission (100% Private)</td>
-            <td style="padding: 12px 14px; color: #10b981; font-weight: 600; text-align: center;"><i class="fa-solid fa-check"></i> Yes</td>
-            <td style="padding: 12px 14px; color: #94a3b8; text-align: center;">Cloud-synced or logged</td>
-        </tr>
-  
-                </tbody>
-            </table>
-        </div>
+                        <div class="bulk-controls">
+                            <div class="count-pills">
+                                <button type="button" class="btn-tactile btn-sm bulk-gen-btn" data-count="5">Generate 5</button>
+                                <button type="button" class="btn-tactile btn-sm bulk-gen-btn" data-count="10">Generate 10</button>
+                                <button type="button" class="btn-tactile btn-sm bulk-gen-btn" data-count="25">Generate 25</button>
+                            </div>
+                            <div class="count-pills">
+                                <button type="button" class="btn-tactile btn-sm" id="btn-download-txt"><i class="fa-solid fa-file-lines"></i> .TXT</button>
+                                <button type="button" class="btn-tactile btn-sm" id="btn-download-csv"><i class="fa-solid fa-file-csv"></i> .CSV</button>
+                            </div>
+                        </div>
 
-        <!-- Semantic FAQ Section -->
-        <h2 style="font-size: 1.45rem; color: #f8fafc; margin-bottom: 16px; font-weight: 700;">Frequently Asked Questions</h2>
-        <div>
-            
-        <article style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px;">
-            <h3 style="color: #f8fafc; font-size: 1.1rem; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
-                <i class="fa-solid fa-circle-question" style="color: #38bdf8;"></i> How does this password generator ensure cryptographic security?
-            </h3>
-            <p style="color: #cbd5e1; line-height: 1.6; margin: 0; font-size: 0.95rem;">We use the browser native window.crypto.getRandomValues() API (a Cryptographically Secure Pseudo-Random Number Generator or CSPRNG) rather than Math.random(), ensuring entropy suitable for protecting sensitive accounts.</p>
-        </article>
-  
-        <article style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px;">
-            <h3 style="color: #f8fafc; font-size: 1.1rem; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
-                <i class="fa-solid fa-circle-question" style="color: #38bdf8;"></i> What is the difference between a random password and a passphrase?
-            </h3>
-            <p style="color: #cbd5e1; line-height: 1.6; margin: 0; font-size: 0.95rem;">A random password consists of randomized alphanumeric and special characters (e.g., "xK9#m$L2!p"). A passphrase consists of multiple randomly chosen words separated by hyphens or spaces (e.g., "correct-horse-battery-staple"), providing high entropy while remaining human-memorable.</p>
-        </article>
-  
-        <article style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px;">
-            <h3 style="color: #f8fafc; font-size: 1.1rem; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
-                <i class="fa-solid fa-circle-question" style="color: #38bdf8;"></i> Are generated passwords ever stored or sent across the internet?
-            </h3>
-            <p style="color: #cbd5e1; line-height: 1.6; margin: 0; font-size: 0.95rem;">Never. The generator runs 100% locally in your browser memory. No generated passwords, seeds, or settings are ever transmitted to any server or recorded in any log file.</p>
-        </article>
-  
-        <article style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px;">
-            <h3 style="color: #f8fafc; font-size: 1.1rem; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
-                <i class="fa-solid fa-circle-question" style="color: #38bdf8;"></i> What password length is recommended for optimal security?
-            </h3>
-            <p style="color: #cbd5e1; line-height: 1.6; margin: 0; font-size: 0.95rem;">Security standards recommend at least 16 characters for random passwords combining uppercase, lowercase, numbers, and symbols, or 4+ words for passphrases to achieve over 80+ bits of entropy.</p>
-        </article>
-  
-        </div>
-    </section>
+                        <div id="bulk-list" class="secret-list">
+                            <div class="empty-state">Choose 5, 10, or 25 to generate a batch using your current Generator mode settings.</div>
+                        </div>
+                    </div>
 
-    
-    <!-- Trust, Authority & Cross-Linking Footer -->
-    <footer class="card cross-link-footer" style="text-align: center; margin-top: 40px; padding: 28px 20px; border-radius: 16px; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); width: 100%; grid-column: 1 / -1;">
-        <div style="margin-bottom: 18px;">
-            <p style="margin: 0; font-size: 0.95rem; color: #cbd5e1;"><strong>Corelume Tools Suite:</strong> 
-                <a href="https://calculator.corelumetech.in/" style="color: #a5b4fc; text-decoration: none; margin: 0 8px; font-weight: 500;">Calculator</a> | 
-                <a href="https://color-generator.corelumetech.in/" style="color: #a5b4fc; text-decoration: none; margin: 0 8px; font-weight: 500;">Color Generator</a> | 
-                <a href="https://dev-tools.corelumetech.in/" style="color: #a5b4fc; text-decoration: none; margin: 0 8px; font-weight: 500;">Dev Tools</a> | 
-                <a href="https://password-generator.corelumetech.in/" style="color: #a5b4fc; text-decoration: none; margin: 0 8px; font-weight: 500;">Password Generator</a> | 
-                <a href="https://qr-generator.corelumetech.in/" style="color: #a5b4fc; text-decoration: none; margin: 0 8px; font-weight: 500;">QR Generator</a> | 
-                <a href="https://text-tools.corelumetech.in/" style="color: #a5b4fc; text-decoration: none; margin: 0 8px; font-weight: 500;">Text Tools</a>
-            </p>
-        </div>
-        <div style="margin-bottom: 16px; font-size: 0.85rem; color: #94a3b8;">
-            <a href="#about" class="open-legal-modal" data-tab="about" style="color: #94a3b8; text-decoration: none; margin: 0 10px;">About</a> &bull;
-            <a href="#privacy" class="open-legal-modal" data-tab="privacy" style="color: #94a3b8; text-decoration: none; margin: 0 10px;">Privacy Policy</a> &bull;
-            <a href="#terms" class="open-legal-modal" data-tab="terms" style="color: #94a3b8; text-decoration: none; margin: 0 10px;">Terms of Service</a> &bull;
-            <a href="#contact" class="open-legal-modal" data-tab="contact" style="color: #94a3b8; text-decoration: none; margin: 0 10px;">Contact Support</a> &bull;
-            <a href="https://password-generator.corelumetech.in/llms.txt" target="_blank" style="color: #38bdf8; text-decoration: none; margin: 0 10px;">llms.txt</a>
-        </div>
-        <p style="margin: 0; font-size: 0.8rem; color: #64748b;">
-            &copy; 2024&ndash;2026 <strong>Corelume Tech</strong>. All rights reserved. 100% Client-Side Processing &bull; No Server Storage &bull; Private & Secure.
-        </p>
-    </footer>
+                    <!-- Volatile Session History -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title"><i class="fa-solid fa-memory"></i> Volatile Session History (RAM-Only)</span>
+                            <button type="button" class="btn-tactile btn-sm" id="btn-wipe-memory">
+                                <i class="fa-solid fa-trash-can"></i> Wipe Memory
+                            </button>
+                        </div>
 
+                        <p style="font-size:0.84rem; color:var(--ink-muted); margin-top:0;">
+                            Stores up to the last 15 generated secrets exclusively in volatile JavaScript RAM—never written to <code>localStorage</code>, cookies, or disk.
+                        </p>
+
+                        <div id="history-list" class="secret-list">
+                            <div class="empty-state">No secrets in volatile memory yet.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </main>
 
-        
+        <!-- Swiss Editorial Technical Specification Sheet -->
+        <section class="panel spec-sheet reveal-3" aria-label="Technical Specification Sheet">
+            <div class="spec-topbar">
+                <div>
+                    <i class="fa-solid fa-shield-halved" style="color:var(--accent); margin-right:6px;"></i>
+                    Engineered &amp; Verified by <strong>Corelume Tools Engineering Team</strong>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span><i class="fa-regular fa-clock"></i> <time datetime="2026-12-11">Updated: December 2026</time></span>
+                    <span class="verified-badge">100% Client-Side Verified</span>
+                </div>
+            </div>
+
+            <div class="spec-upper-grid">
+                <div>
+                    <h2>About Secure Password Generator</h2>
+                    <p style="color:var(--ink-muted); margin-bottom:0;">
+                        Secure Password Generator is a client-side cryptographic credential studio engineered around Web Crypto CSPRNG rejection sampling. Generate unbiased random passwords, Diceware passphrases, pronounceable syllable keys, and API tokens while auditing passwords locally and testing k-Anonymity breach exposure without disclosing secrets.
+                    </p>
+                    <div class="benchmark-grid">
+                        <div class="benchmark-tile">
+                            <div class="benchmark-val">128+ Bits</div>
+                            <div class="benchmark-lbl">Max Entropy</div>
+                        </div>
+                        <div class="benchmark-tile">
+                            <div class="benchmark-val">CSPRNG</div>
+                            <div class="benchmark-lbl">Rejection Sampling</div>
+                        </div>
+                        <div class="benchmark-tile">
+                            <div class="benchmark-val">0%</div>
+                            <div class="benchmark-lbl">Disk Persistence</div>
+                        </div>
+                        <div class="benchmark-tile">
+                            <div class="benchmark-val">4 Modes</div>
+                            <div class="benchmark-lbl">Secret Engines</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="takeaways-box">
+                    <h3><i class="fa-solid fa-bolt" style="color:var(--accent);"></i> Key Takeaways &amp; Security Guarantees</h3>
+                    <ul>
+                        <li><i class="fa-solid fa-circle-check"></i><span>Rejection-sampled <code>window.crypto.getRandomValues()</code> eliminates modulo bias completely.</span></li>
+                        <li><i class="fa-solid fa-circle-check"></i><span>Guarantees at least one character from every selected set, followed by CSPRNG Fisher-Yates shuffle.</span></li>
+                        <li><i class="fa-solid fa-circle-check"></i><span>Real-time brute-force crack estimates across Online, Argon2/Bcrypt, GPU Rig, and Supercomputer tiers.</span></li>
+                        <li><i class="fa-solid fa-circle-check"></i><span>Opt-in HaveIBeenPwned k-Anonymity check hashes locally via pure-JS SHA-1 and sends only 5 prefix characters.</span></li>
+                        <li><i class="fa-solid fa-circle-check"></i><span>Volatile session history stays strictly in JS memory and clears on reload or one-click Wipe Memory.</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3 style="margin-bottom:12px;">Technical Specification Comparison</h3>
+            <div class="spec-table-wrap">
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>Capability</th>
+                            <th>Corelume Password Studio</th>
+                            <th>Typical Web Generators</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Randomness Engine</td>
+                            <td class="yes-cell">Web Crypto CSPRNG + Rejection Sampling + Fisher-Yates</td>
+                            <td>Often biased modulo or Math.random()</td>
+                        </tr>
+                        <tr>
+                            <td>Secret Formats</td>
+                            <td class="yes-cell">Strong Password, Diceware (450+ words), Pronounceable, PIN/API/Hex/Base64</td>
+                            <td>Single random string mode only</td>
+                        </tr>
+                        <tr>
+                            <td>Brute-Force Telemetry</td>
+                            <td class="yes-cell">Live Entropy Gauge + 4-Tier Hardware Attack Matrix</td>
+                            <td>Basic 3-bar label without attack rates</td>
+                        </tr>
+                        <tr>
+                            <td>Breach &amp; Pattern Audit</td>
+                            <td class="yes-cell">Local heuristics + opt-in k-Anonymity SHA-1 prefix check</td>
+                            <td>Unavailable or requires sending input</td>
+                        </tr>
+                        <tr>
+                            <td>Session History Privacy</td>
+                            <td class="yes-cell">Volatile RAM-only (max 15) + Wipe Memory button</td>
+                            <td>None or persisted to localStorage</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="margin-bottom:12px;">Frequently Asked Questions</h3>
+            <div class="faq-list">
+                <details class="faq-item" open>
+                    <summary>How does this password generator ensure cryptographic security?</summary>
+                    <p>Every secret is generated using <code>window.crypto.getRandomValues()</code> with rejection sampling to eliminate modulo bias, guaranteed inclusion of each enabled character class, and a CSPRNG Fisher-Yates shuffle instead of <code>Math.random()</code>.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>What is the difference between a random password, Diceware passphrase, and pronounceable key?</summary>
+                    <p>A random password mixes uppercase, lowercase, digits, and custom symbols for maximum density per character. A Diceware passphrase draws from a 450-word dictionary for human memorability, while Pronounceable mode builds alternating consonant-vowel syllables with optional digits and symbols.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>How does the opt-in HaveIBeenPwned k-Anonymity breach check protect my password?</summary>
+                    <p>Your password is hashed locally to SHA-1 in JavaScript, and only the first 5 hexadecimal characters of the hash are sent to <code>api.pwnedpasswords.com/range/</code>. The remaining 35 characters are checked locally in your browser so your actual password and full hash never leave your device.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Are generated passwords or session history saved to disk or sent to servers?</summary>
+                    <p>Never. Generation runs 100% locally in your browser, and the Volatile Session History stores up to 15 items strictly in JavaScript memory (never in <code>localStorage</code> or cookies) and vanishes on reload or when you click Wipe Memory.</p>
+                </details>
+            </div>
+        </section>
+
+        <!-- Cross-Linking & Legal Footer -->
+        <footer class="panel cross-link-footer">
+            <div class="footer-links">
+                <strong>Corelume Tools Suite:</strong>
+                <a href="https://calculator.corelumetech.in/">Calculator</a>
+                <a href="https://color-generator.corelumetech.in/">Color Generator</a>
+                <a href="https://dev-tools.corelumetech.in/">Dev Tools</a>
+                <a href="https://password-generator.corelumetech.in/">Password Generator</a>
+                <a href="https://qr-generator.corelumetech.in/">QR Generator</a>
+                <a href="https://text-tools.corelumetech.in/">Text Tools</a>
+            </div>
+            <div class="footer-links">
+                <a href="#about" class="open-legal-modal" data-tab="about">About</a>
+                <a href="#privacy" class="open-legal-modal" data-tab="privacy">Privacy Policy</a>
+                <a href="#terms" class="open-legal-modal" data-tab="terms">Terms of Service</a>
+                <a href="#contact" class="open-legal-modal" data-tab="contact">Contact Support</a>
+                <a href="https://password-generator.corelumetech.in/llms.txt" target="_blank" rel="noopener">llms.txt</a>
+            </div>
+            <p class="footer-copy">&copy; 2024&ndash;2026 <strong>Corelume Tech</strong>. All rights reserved. 100% Client-Side Processing &bull; Contact: <a href="mailto:contact@corelumetech.in">contact@corelumetech.in</a></p>
+        </footer>
     </div>
-    <!-- Toast -->
-    <div id="toast" class="toast">Copied to clipboard!</div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="shortcuts-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+        <div class="modal-card">
+            <button id="shortcuts-modal-close" class="modal-close" type="button" aria-label="Close shortcuts">&times;</button>
+            <h2 id="shortcuts-title" style="margin-bottom:6px;">Keyboard Shortcuts</h2>
+            <p style="margin:0; font-size:0.88rem; color:var(--ink-muted);">Quick studio controls when not typing inside a text field.</p>
+            <div class="shortcut-list">
+                <div class="shortcut-row"><span>Regenerate active secret</span><kbd>Space</kbd></div>
+                <div class="shortcut-row"><span>Copy current secret to clipboard</span><kbd>C</kbd></div>
+                <div class="shortcut-row"><span>Show / mask vault secret</span><kbd>M</kbd></div>
+                <div class="shortcut-row"><span>Toggle Paper Light / Studio Dark theme</span><kbd>T</kbd></div>
+                <div class="shortcut-row"><span>Open this shortcuts dialog</span><kbd>?</kbd></div>
+                <div class="shortcut-row"><span>Close open modal</span><kbd>Esc</kbd></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Legal & Transparency Modal -->
+    <div id="legal-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="legal-modal-heading">
+        <div class="modal-card">
+            <button id="legal-modal-close" class="modal-close" type="button" aria-label="Close legal modal">&times;</button>
+            <div class="legal-tabs">
+                <button id="tab-about" class="legal-tab-btn active" type="button" data-legal-tab="about">About Us</button>
+                <button id="tab-privacy" class="legal-tab-btn" type="button" data-legal-tab="privacy">Privacy Policy</button>
+                <button id="tab-terms" class="legal-tab-btn" type="button" data-legal-tab="terms">Terms of Service</button>
+                <button id="tab-contact" class="legal-tab-btn" type="button" data-legal-tab="contact">Contact</button>
+            </div>
+            <div id="content-about" class="legal-content active">
+                <h3 id="legal-modal-heading">About Corelume Tools</h3>
+                <p>Corelume Tech creates fast, privacy-focused, 100% client-side web utility tools for developers, designers, writers, and power users worldwide.</p>
+                <p>Our mission is to provide precision web utilities that never compromise your personal data. We keep all core utilities free to use and supported by non-intrusive advertising, while ensuring every calculation, conversion, and cryptographic generation executes directly inside your browser.</p>
+            </div>
+            <div id="content-privacy" class="legal-content">
+                <h3>Privacy Policy (100% Client-Side Guarantee)</h3>
+                <p><strong>Effective Date:</strong> December 2026</p>
+                <p><strong>1. Zero Data Collection:</strong> We do not log, store, inspect, or transmit any passwords, passphrases, or inputs you generate or audit. All operations execute locally on your device, and session history exists strictly in volatile browser RAM.</p>
+                <p><strong>2. Opt-In k-Anonymity Breach Check:</strong> If you explicitly click the HaveIBeenPwned check button in the Audit Lab, only the first 5 characters of a locally computed SHA-1 hash are sent to <code>api.pwnedpasswords.com/range/</code>.</p>
+                <p><strong>3. Advertising Disclosure:</strong> We display third-party advertisements to keep our utilities free for everyone. Advertising partners may use standardized cookies to serve non-intrusive ads. Your generated secrets, audit inputs, and session data are never shared with or accessible to ad networks.</p>
+                <p>Questions? Contact us at <a href="mailto:contact@corelumetech.in" style="color:var(--accent);">contact@corelumetech.in</a>.</p>
+            </div>
+            <div id="content-terms" class="legal-content">
+                <h3>Terms of Service</h3>
+                <p><strong>1. Free License:</strong> Corelume Tools provides all utilities free of charge for personal and commercial usage without requiring an account or subscription.</p>
+                <p><strong>2. As-Is Provision:</strong> Tools are provided on an "as-is" and "as-available" basis without warranties of any kind. Users remain responsible for securely backing up critical credentials and recovery codes.</p>
+                <p><strong>3. Acceptable Use:</strong> Users agree not to misuse or attempt automated denial-of-service against our static hosting infrastructure.</p>
+            </div>
+            <div id="content-contact" class="legal-content">
+                <h3>Contact Corelume Support</h3>
+                <p>Have feedback, feature requests, or questions regarding our suite of online tools? Reach out anytime.</p>
+                <p><strong>Official Email:</strong> <a href="mailto:contact@corelumetech.in" style="color:var(--accent);">contact@corelumetech.in</a></p>
+                <p><strong>Developer Organization:</strong> Corelume Tech (https://corelumetech.in)</p>
+                <p><strong>Response Time:</strong> Typically within 24 to 48 business hours.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Non-blocking Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite">Copied to clipboard!</div>
+
     <script src="script.js"></script>
-
-<!-- Legal & Transparency Modal -->
-<div id="legal-modal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px); z-index: 99999; justify-content: center; align-items: center; padding: 20px;">
-    <div style="background: #0f172a; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 16px; width: 100%; max-width: 700px; max-height: 85vh; overflow-y: auto; padding: 30px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7); position: relative; color: #f8fafc;">
-        <button id="legal-modal-close" style="position: absolute; top: 18px; right: 20px; background: rgba(255, 255, 255, 0.1); border: none; color: #f8fafc; font-size: 1.2rem; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;">&times;</button>
-        <div style="display: flex; gap: 15px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 15px; margin-bottom: 20px;">
-            <button id="tab-about" class="legal-tab-btn" style="background: none; border: none; color: #38bdf8; font-weight: 600; font-size: 1rem; cursor: pointer;">About Us</button>
-            <button id="tab-privacy" class="legal-tab-btn" style="background: none; border: none; color: #94a3b8; font-weight: 600; font-size: 1rem; cursor: pointer;">Privacy Policy</button>
-            <button id="tab-terms" class="legal-tab-btn" style="background: none; border: none; color: #94a3b8; font-weight: 600; font-size: 1rem; cursor: pointer;">Terms of Service</button>
-            <button id="tab-contact" class="legal-tab-btn" style="background: none; border: none; color: #94a3b8; font-weight: 600; font-size: 1rem; cursor: pointer;">Contact</button>
-        </div>
-        <div id="content-about" class="legal-content">
-            <h3 style="color: #f8fafc; margin-bottom: 12px; font-size: 1.3rem;">About Corelume Tools</h3>
-            <p style="color: #cbd5e1; line-height: 1.6; margin-bottom: 12px;">Corelume Tech creates fast, privacy-focused, 100% client-side web utility tools for developers, designers, writers, and power users worldwide.</p>
-            <p style="color: #cbd5e1; line-height: 1.6; margin-bottom: 12px;">Our mission is to provide fast, privacy-focused web utilities that never compromise your personal data. We keep all core utilities completely free and supported by non-intrusive advertising, while ensuring every calculation, conversion, string transformation, and password generation executes directly inside your browser's local sandbox.</p>
-            <p style="color: #cbd5e1; line-height: 1.6;">Founded & engineered by Corelume Tech. Built with modern web standards, zero tracking cookies, and sub-millisecond execution speeds.</p>
-        </div>
-        <div id="content-privacy" class="legal-content" style="display: none;">
-            <h3 style="color: #f8fafc; margin-bottom: 12px; font-size: 1.3rem;">Privacy Policy (100% Client-Side Guarantee)</h3>
-            <p style="color: #cbd5e1; line-height: 1.6; margin-bottom: 12px;"><strong>Effective Date:</strong> October 2026</p>
-            <p style="color: #cbd5e1; line-height: 1.6; margin-bottom: 12px;"><strong>1. Zero Data Collection:</strong> We do not log, store, inspect, or transmit any inputs, text, passwords, images, QR payloads, or files you process using our tools. All operations run strictly on your local device.</p>
-            <p style="color: #cbd5e1; line-height: 1.6; margin-bottom: 12px;"><strong>2. Offline Processing:</strong> All algorithms execute within client-side JavaScript Web Workers and Canvas contexts without making outbound API requests containing your data.</p>
-            <p style="color: #cbd5e1; line-height: 1.6; margin-bottom: 12px;"><strong>3. Client-Side Privacy: We do not log, profile, or sell your input data. All processed inputs remain in volatile browser memory.
-            <p style="color: #cbd5e1; line-height: 1.6; margin-bottom: 12px;"><strong>4. Advertising Disclosure:</strong> We display third-party advertisements to keep our utilities 100% free for everyone. Advertising partners may use standardized cookies to serve non-intrusive ads. Your proprietary text, passwords, images, and calculations are never shared with or accessible to ad networks.</p>
-            <p style="color: #cbd5e1; line-height: 1.6;">Questions? Contact our Data Protection Officer at <a href="mailto:contact@corelumetech.in" style="color: #38bdf8;">contact@corelumetech.in</a>.</p>
-        </div>
-        <div id="content-terms" class="legal-content" style="display: none;">
-            <h3 style="color: #f8fafc; margin-bottom: 12px; font-size: 1.3rem;">Terms of Service</h3>
-            <p style="color: #cbd5e1; line-height: 1.6; margin-bottom: 12px;"><strong>1. Free License:</strong> Corelume Tools provides all utilities free of charge for personal and commercial usage without requiring an account or subscription.</p>
-            <p style="color: #cbd5e1; line-height: 1.6; margin-bottom: 12px;"><strong>2. As-Is Provision:</strong> Tools are provided on an "as-is" and "as-available" basis without warranties of any kind. While we rigorously test all algorithms (such as WCAG contrast and cryptographic generators), users should independently verify critical calculations.</p>
-            <p style="color: #cbd5e1; line-height: 1.6;"><strong>3. Acceptable Use:</strong> Users agree not to misuse or attempt automated denial-of-service against our static hosting infrastructure.</p>
-        </div>
-        <div id="content-contact" class="legal-content" style="display: none;">
-            <h3 style="color: #f8fafc; margin-bottom: 12px; font-size: 1.3rem;">Contact Corelume Support</h3>
-            <p style="color: #cbd5e1; line-height: 1.6; margin-bottom: 12px;">Have feedback, feature requests, or questions regarding our suite of online tools? We'd love to hear from you!</p>
-            <p style="color: #cbd5e1; line-height: 1.6; margin-bottom: 8px;"><strong>Official Email:</strong> <a href="mailto:contact@corelumetech.in" style="color: #38bdf8;">contact@corelumetech.in</a></p>
-            <p style="color: #cbd5e1; line-height: 1.6; margin-bottom: 8px;"><strong>Developer Organization:</strong> Corelume Tech (https://corelumetech.in)</p>
-            <p style="color: #cbd5e1; line-height: 1.6;"><strong>Response Time:</strong> Typically within 24 to 48 business hours.</p>
-        </div>
-    </div>
-</div>
-<script>
-(function() {
-    function initLegalModal() {
-        const modal = document.getElementById('legal-modal');
-        const closeBtn = document.getElementById('legal-modal-close');
-        if (!modal || !closeBtn) return;
-        
-        const tabs = ['about', 'privacy', 'terms', 'contact'];
-        function showTab(name) {
-            tabs.forEach(t => {
-                const btn = document.getElementById('tab-' + t);
-                const content = document.getElementById('content-' + t);
-                if (btn && content) {
-                    if (t === name) {
-                        btn.style.color = '#38bdf8';
-                        content.style.display = 'block';
-                    } else {
-                        btn.style.color = '#94a3b8';
-                        content.style.display = 'none';
-                    }
-                }
-            });
-            modal.style.display = 'flex';
-        }
-
-        tabs.forEach(t => {
-            const btn = document.getElementById('tab-' + t);
-            if (btn) btn.addEventListener('click', () => showTab(t));
-        });
-
-        document.querySelectorAll('.open-legal-modal').forEach(link => {
-            link.addEventListener('click', (e) => {
-                e.preventDefault();
-                const tab = link.getAttribute('data-tab') || 'about';
-                showTab(tab);
-            });
-        });
-
-        closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
-        modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
-    }
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initLegalModal);
-    } else {
-        initLegalModal();
-    }
-})();
-</script>
-
 </body>
 </html>
